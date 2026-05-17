@@ -1,0 +1,15 @@
+/Users/abhishek/Membership_repo/pricing-client/src/main/java/com/firstclub/pricing/client/dto/BenefitDto.java
+/Users/abhishek/Membership_repo/pricing-client/src/main/java/com/firstclub/pricing/config/ServiceProperties.java
+/Users/abhishek/Membership_repo/pricing-client/src/main/java/com/firstclub/pricing/client/dto/PricingContextDto.java
+/Users/abhishek/Membership_repo/pricing-client/src/main/java/com/firstclub/pricing/dto/StylePriceResponse.java
+/Users/abhishek/Membership_repo/pricing-client/src/main/java/com/firstclub/pricing/client/dto/AppliedDiscountLineDto.java
+/Users/abhishek/Membership_repo/pricing-client/src/main/java/com/firstclub/pricing/client/dto/ApplyDiscountResponseDto.java
+/Users/abhishek/Membership_repo/pricing-client/src/main/java/com/firstclub/pricing/client/dto/ApplyDiscountRequestDto.java
+/Users/abhishek/Membership_repo/pricing-client/src/main/java/com/firstclub/pricing/service/PricingOrchestrationService.java
+/Users/abhishek/Membership_repo/pricing-client/src/main/java/com/firstclub/pricing/client/dto/StyleDto.java
+/Users/abhishek/Membership_repo/pricing-client/src/main/java/com/firstclub/pricing/client/DiscountClient.java
+/Users/abhishek/Membership_repo/pricing-client/src/main/java/com/firstclub/pricing/PricingClientApplication.java
+/Users/abhishek/Membership_repo/pricing-client/src/main/java/com/firstclub/pricing/controller/PricingController.java
+/Users/abhishek/Membership_repo/pricing-client/src/main/java/com/firstclub/pricing/config/RestClientConfig.java
+/Users/abhishek/Membership_repo/pricing-client/src/main/java/com/firstclub/pricing/client/CatalogClient.java
+/Users/abhishek/Membership_repo/pricing-client/src/main/java/com/firstclub/pricing/client/MembershipClient.java

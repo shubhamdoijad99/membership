@@ -1,0 +1,9 @@
+com/firstclub/catalog/service/CatalogService.class
+com/firstclub/catalog/repository/InMemoryStyleRepository.class
+com/firstclub/catalog/controller/CatalogController.class
+com/firstclub/catalog/exception/GlobalExceptionHandler.class
+com/firstclub/catalog/domain/Style.class
+com/firstclub/catalog/repository/StyleRepository.class
+com/firstclub/catalog/config/DemoDataLoader.class
+com/firstclub/catalog/exception/CatalogException.class
+com/firstclub/catalog/CatalogApplication.class

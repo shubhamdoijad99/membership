@@ -1,0 +1,16 @@
+com/firstclub/pricing/client/dto/BenefitDto.class
+com/firstclub/pricing/config/ServiceProperties$ServiceEndpoint.class
+com/firstclub/pricing/client/CatalogClient.class
+com/firstclub/pricing/client/dto/StyleDto.class
+com/firstclub/pricing/PricingClientApplication.class
+com/firstclub/pricing/client/dto/ApplyDiscountRequestDto.class
+com/firstclub/pricing/client/DiscountClient.class
+com/firstclub/pricing/dto/StylePriceResponse.class
+com/firstclub/pricing/client/MembershipClient.class
+com/firstclub/pricing/config/RestClientConfig.class
+com/firstclub/pricing/config/ServiceProperties.class
+com/firstclub/pricing/controller/PricingController.class
+com/firstclub/pricing/client/dto/AppliedDiscountLineDto.class
+com/firstclub/pricing/service/PricingOrchestrationService.class
+com/firstclub/pricing/client/dto/ApplyDiscountResponseDto.class
+com/firstclub/pricing/client/dto/PricingContextDto.class

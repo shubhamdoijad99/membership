@@ -1,0 +1,566 @@
+{
+  "info": {
+    "_postman_id": "firstclub-membership-ms",
+    "name": "FirstClub Microservices",
+    "description": "All FirstClub APIs: Catalog, Membership, Discount (public + secured), Pricing orchestrator.\n\n**Ports:** catalog 8081 | membership 8082 | discount 8083 | pricing-client 8080\n\n**Secured discount APIs:** set collection variable `admin_api_key` (default `dev-admin-key`) and header `X-Admin-Api-Key` is applied automatically on secured folder requests.\n\n**Sample data:** catalog styles style-001..004, membership plans/tiers, discount tier configs seeded on discount-service startup.\n\nSee `APIS.md` in repo root for full reference.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "catalog_base_url", "value": "http://localhost:8081" },
+    { "key": "membership_base_url", "value": "http://localhost:8082" },
+    { "key": "discount_base_url", "value": "http://localhost:8083" },
+    { "key": "pricing_base_url", "value": "http://localhost:8080" },
+    { "key": "userId", "value": "alice" },
+    { "key": "userId_guest", "value": "bob" },
+    { "key": "styleId", "value": "style-001" },
+    { "key": "planId", "value": "plan-yearly" },
+    { "key": "tierLevel", "value": "GOLD" },
+    { "key": "admin_api_key", "value": "dev-admin-key" }
+  ],
+  "item": [
+    {
+      "name": "Catalog Service (:8081)",
+      "item": [
+        {
+          "name": "Get Catalog (all styles)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{catalog_base_url}}/api/v1/catalog",
+              "host": ["{{catalog_base_url}}"],
+              "path": ["api", "v1", "catalog"]
+            },
+            "description": "Returns all active product styles (style-001 .. style-004)."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Style by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{catalog_base_url}}/api/v1/styles/{{styleId}}",
+              "host": ["{{catalog_base_url}}"],
+              "path": ["api", "v1", "styles", "{{styleId}}"]
+            },
+            "description": "style-001 groceries 899 | style-002 electronics 4999 | style-003 groceries 1299 | style-004 electronics 2499"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Style — Electronics (style-002)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{catalog_base_url}}/api/v1/styles/style-002",
+              "host": ["{{catalog_base_url}}"],
+              "path": ["api", "v1", "styles", "style-002"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Membership Service (:8082)",
+      "item": [
+        {
+          "name": "Membership Plans & Tiers",
+          "item": [
+            {
+              "name": "Get Membership Catalog",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{membership_base_url}}/api/v1/memberships/catalog",
+                  "host": ["{{membership_base_url}}"],
+                  "path": ["api", "v1", "memberships", "catalog"]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Subscribe to Plan",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"planId\": \"{{planId}}\",\n  \"tierLevel\": \"{{tierLevel}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{membership_base_url}}/api/v1/memberships/subscribe",
+                  "host": ["{{membership_base_url}}"],
+                  "path": ["api", "v1", "memberships", "subscribe"]
+                },
+                "description": "planId: plan-monthly | plan-quarterly | plan-yearly. tierLevel: SILVER | GOLD | PLATINUM"
+              },
+              "response": []
+            },
+            {
+              "name": "Get Membership Status",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{membership_base_url}}/api/v1/memberships/users/{{userId}}/status",
+                  "host": ["{{membership_base_url}}"],
+                  "path": ["api", "v1", "memberships", "users", "{{userId}}", "status"]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Get Pricing Context",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{membership_base_url}}/api/v1/memberships/users/{{userId}}/pricing-context",
+                  "host": ["{{membership_base_url}}"],
+                  "path": ["api", "v1", "memberships", "users", "{{userId}}", "pricing-context"]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Upgrade Tier",
+              "request": {
+                "method": "PUT",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"tierLevel\": \"PLATINUM\"\n}"
+                },
+                "url": {
+                  "raw": "{{membership_base_url}}/api/v1/memberships/users/{{userId}}/upgrade",
+                  "host": ["{{membership_base_url}}"],
+                  "path": ["api", "v1", "memberships", "users", "{{userId}}", "upgrade"]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Downgrade Tier",
+              "request": {
+                "method": "PUT",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"tierLevel\": \"SILVER\"\n}"
+                },
+                "url": {
+                  "raw": "{{membership_base_url}}/api/v1/memberships/users/{{userId}}/downgrade",
+                  "host": ["{{membership_base_url}}"],
+                  "path": ["api", "v1", "memberships", "users", "{{userId}}", "downgrade"]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Cancel Membership",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{membership_base_url}}/api/v1/memberships/users/{{userId}}/cancel",
+                  "host": ["{{membership_base_url}}"],
+                  "path": ["api", "v1", "memberships", "users", "{{userId}}", "cancel"]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Recalculate Tier",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{membership_base_url}}/api/v1/memberships/users/{{userId}}/recalculate-tier",
+                  "host": ["{{membership_base_url}}"],
+                  "path": ["api", "v1", "memberships", "users", "{{userId}}", "recalculate-tier"]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "User Activity",
+          "item": [
+            {
+              "name": "Update User Activity",
+              "request": {
+                "method": "PUT",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"totalOrderCount\": 15,\n  \"monthlyOrderValue\": 6000,\n  \"cohorts\": []\n}"
+                },
+                "url": {
+                  "raw": "{{membership_base_url}}/api/v1/users/{{userId}}/activity",
+                  "host": ["{{membership_base_url}}"],
+                  "path": ["api", "v1", "users", "{{userId}}", "activity"]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Get User Activity",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{membership_base_url}}/api/v1/users/{{userId}}/activity",
+                  "host": ["{{membership_base_url}}"],
+                  "path": ["api", "v1", "users", "{{userId}}", "activity"]
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Discount Service (:8083)",
+      "item": [
+        {
+          "name": "Public",
+          "item": [
+            {
+              "name": "Apply Discount — Gold member (groceries)",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"styleId\": \"style-001\",\n  \"styleName\": \"Organic Basmati Rice 5kg\",\n  \"category\": \"groceries\",\n  \"basePrice\": 899,\n  \"currency\": \"INR\",\n  \"hasActiveMembership\": true,\n  \"tierLevel\": \"GOLD\",\n  \"tierDisplayName\": \"Gold\",\n  \"benefits\": [\n    {\n      \"type\": \"EXTRA_DISCOUNT_PERCENT\",\n      \"description\": \"10% extra on selected categories\",\n      \"config\": { \"percent\": \"10\" }\n    }\n  ]\n}"
+                },
+                "url": {
+                  "raw": "{{discount_base_url}}/api/v1/discounts/apply",
+                  "host": ["{{discount_base_url}}"],
+                  "path": ["api", "v1", "discounts", "apply"]
+                },
+                "description": "Expected: 10% of 899 = 89.90 off, final ~809.10"
+              },
+              "response": []
+            },
+            {
+              "name": "Apply Discount — Silver groceries (category-specific)",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"styleId\": \"style-003\",\n  \"styleName\": \"Cold-Pressed Olive Oil 1L\",\n  \"category\": \"groceries\",\n  \"basePrice\": 1299,\n  \"currency\": \"INR\",\n  \"hasActiveMembership\": true,\n  \"tierLevel\": \"SILVER\",\n  \"tierDisplayName\": \"Silver\",\n  \"benefits\": [\n    {\n      \"type\": \"EXTRA_DISCOUNT_PERCENT\",\n      \"description\": \"5% extra on groceries\",\n      \"config\": { \"percent\": \"5\", \"categories\": \"groceries\" }\n    }\n  ]\n}"
+                },
+                "url": {
+                  "raw": "{{discount_base_url}}/api/v1/discounts/apply",
+                  "host": ["{{discount_base_url}}"],
+                  "path": ["api", "v1", "discounts", "apply"]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Apply Discount — No membership",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": \"{{userId_guest}}\",\n  \"styleId\": \"style-001\",\n  \"styleName\": \"Organic Basmati Rice 5kg\",\n  \"category\": \"groceries\",\n  \"basePrice\": 899,\n  \"currency\": \"INR\",\n  \"hasActiveMembership\": false,\n  \"tierLevel\": null,\n  \"tierDisplayName\": null,\n  \"benefits\": []\n}"
+                },
+                "url": {
+                  "raw": "{{discount_base_url}}/api/v1/discounts/apply",
+                  "host": ["{{discount_base_url}}"],
+                  "path": ["api", "v1", "discounts", "apply"]
+                },
+                "description": "No discount applied; final price equals base price."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Secured — Membership Discount Config",
+          "description": "Requires X-Admin-Api-Key header (collection variable admin_api_key). Demo data seeded on service startup for SILVER, GOLD, PLATINUM.",
+          "item": [
+            {
+              "name": "List All Tier Discount Configs",
+              "request": {
+                "method": "GET",
+                "header": [
+                  { "key": "X-Admin-Api-Key", "value": "{{admin_api_key}}" }
+                ],
+                "url": {
+                  "raw": "{{discount_base_url}}/api/v1/secured/membership-discounts",
+                  "host": ["{{discount_base_url}}"],
+                  "path": ["api", "v1", "secured", "membership-discounts"]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Get Tier Config — GOLD",
+              "request": {
+                "method": "GET",
+                "header": [
+                  { "key": "X-Admin-Api-Key", "value": "{{admin_api_key}}" }
+                ],
+                "url": {
+                  "raw": "{{discount_base_url}}/api/v1/secured/membership-discounts/GOLD",
+                  "host": ["{{discount_base_url}}"],
+                  "path": ["api", "v1", "secured", "membership-discounts", "GOLD"]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Get Tier Config — SILVER",
+              "request": {
+                "method": "GET",
+                "header": [
+                  { "key": "X-Admin-Api-Key", "value": "{{admin_api_key}}" }
+                ],
+                "url": {
+                  "raw": "{{discount_base_url}}/api/v1/secured/membership-discounts/SILVER",
+                  "host": ["{{discount_base_url}}"],
+                  "path": ["api", "v1", "secured", "membership-discounts", "SILVER"]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Configure Tier — GOLD (replace)",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "X-Admin-Api-Key", "value": "{{admin_api_key}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"discounts\": [\n    {\n      \"type\": \"EXTRA_DISCOUNT_PERCENT\",\n      \"description\": \"12% extra on all categories\",\n      \"config\": { \"percent\": \"12\" }\n    }\n  ]\n}"
+                },
+                "url": {
+                  "raw": "{{discount_base_url}}/api/v1/secured/membership-discounts/GOLD",
+                  "host": ["{{discount_base_url}}"],
+                  "path": ["api", "v1", "secured", "membership-discounts", "GOLD"]
+                },
+                "description": "Replaces entire GOLD config. Re-run demo seed or PUT original 10% to restore."
+              },
+              "response": []
+            },
+            {
+              "name": "Configure Tier — SILVER (sample)",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "X-Admin-Api-Key", "value": "{{admin_api_key}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"discounts\": [\n    {\n      \"type\": \"EXTRA_DISCOUNT_PERCENT\",\n      \"description\": \"5% extra on groceries\",\n      \"config\": {\n        \"percent\": \"5\",\n        \"categories\": \"groceries\"\n      }\n    }\n  ]\n}"
+                },
+                "url": {
+                  "raw": "{{discount_base_url}}/api/v1/secured/membership-discounts/SILVER",
+                  "host": ["{{discount_base_url}}"],
+                  "path": ["api", "v1", "secured", "membership-discounts", "SILVER"]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Configure Tier — PLATINUM (multi-rule)",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "X-Admin-Api-Key", "value": "{{admin_api_key}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"discounts\": [\n    {\n      \"type\": \"EXTRA_DISCOUNT_PERCENT\",\n      \"description\": \"15% extra on groceries\",\n      \"config\": { \"percent\": \"15\", \"categories\": \"groceries\" }\n    },\n    {\n      \"type\": \"EXTRA_DISCOUNT_PERCENT\",\n      \"description\": \"5% extra on electronics\",\n      \"config\": { \"percent\": \"5\", \"categories\": \"electronics\" }\n    }\n  ]\n}"
+                },
+                "url": {
+                  "raw": "{{discount_base_url}}/api/v1/secured/membership-discounts/PLATINUM",
+                  "host": ["{{discount_base_url}}"],
+                  "path": ["api", "v1", "secured", "membership-discounts", "PLATINUM"]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Delete Tier Config — PLATINUM",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  { "key": "X-Admin-Api-Key", "value": "{{admin_api_key}}" }
+                ],
+                "url": {
+                  "raw": "{{discount_base_url}}/api/v1/secured/membership-discounts/PLATINUM",
+                  "host": ["{{discount_base_url}}"],
+                  "path": ["api", "v1", "secured", "membership-discounts", "PLATINUM"]
+                },
+                "description": "Returns 204. Restart discount-service to reload demo seed."
+              },
+              "response": []
+            },
+            {
+              "name": "Unauthorized — missing API key",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{discount_base_url}}/api/v1/secured/membership-discounts",
+                  "host": ["{{discount_base_url}}"],
+                  "path": ["api", "v1", "secured", "membership-discounts"]
+                },
+                "description": "Expect 401 Unauthorized."
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pricing Client / Orchestrator (:8080)",
+      "item": [
+        {
+          "name": "Get Price for Member (orchestrated)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{pricing_base_url}}/api/v1/pricing/styles/{{styleId}}/users/{{userId}}",
+              "host": ["{{pricing_base_url}}"],
+              "path": ["api", "v1", "pricing", "styles", "{{styleId}}", "users", "{{userId}}"]
+            },
+            "description": "Requires catalog + membership + discount services. Subscribe user first (Demo Flow)."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Price — Groceries style-001",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{pricing_base_url}}/api/v1/pricing/styles/style-001/users/{{userId}}",
+              "host": ["{{pricing_base_url}}"],
+              "path": ["api", "v1", "pricing", "styles", "style-001", "users", "{{userId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Price — Electronics style-002",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{pricing_base_url}}/api/v1/pricing/styles/style-002/users/{{userId}}",
+              "host": ["{{pricing_base_url}}"],
+              "path": ["api", "v1", "pricing", "styles", "style-002", "users", "{{userId}}"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Demo Flow (run in order)",
+      "description": "End-to-end: activity → subscribe → secured config check → orchestrated price.",
+      "item": [
+        {
+          "name": "1. Update User Activity",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"totalOrderCount\": 15,\n  \"monthlyOrderValue\": 6000,\n  \"cohorts\": []\n}"
+            },
+            "url": {
+              "raw": "{{membership_base_url}}/api/v1/users/{{userId}}/activity",
+              "host": ["{{membership_base_url}}"],
+              "path": ["api", "v1", "users", "{{userId}}", "activity"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2. Subscribe (Gold + Yearly)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"planId\": \"plan-yearly\",\n  \"tierLevel\": \"GOLD\"\n}"
+            },
+            "url": {
+              "raw": "{{membership_base_url}}/api/v1/memberships/subscribe",
+              "host": ["{{membership_base_url}}"],
+              "path": ["api", "v1", "memberships", "subscribe"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3. List Secured Discount Configs",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "X-Admin-Api-Key", "value": "{{admin_api_key}}" }
+            ],
+            "url": {
+              "raw": "{{discount_base_url}}/api/v1/secured/membership-discounts",
+              "host": ["{{discount_base_url}}"],
+              "path": ["api", "v1", "secured", "membership-discounts"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4. Get Orchestrated Price (style-001)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{pricing_base_url}}/api/v1/pricing/styles/style-001/users/{{userId}}",
+              "host": ["{{pricing_base_url}}"],
+              "path": ["api", "v1", "pricing", "styles", "style-001", "users", "{{userId}}"]
+            },
+            "description": "Gold + groceries: 10% off base 899."
+          },
+          "response": []
+        },
+        {
+          "name": "5. Apply Discount Directly (same scenario)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"styleId\": \"style-001\",\n  \"styleName\": \"Organic Basmati Rice 5kg\",\n  \"category\": \"groceries\",\n  \"basePrice\": 899,\n  \"currency\": \"INR\",\n  \"hasActiveMembership\": true,\n  \"tierLevel\": \"GOLD\",\n  \"tierDisplayName\": \"Gold\",\n  \"benefits\": [\n    {\n      \"type\": \"EXTRA_DISCOUNT_PERCENT\",\n      \"description\": \"10% extra on selected categories\",\n      \"config\": { \"percent\": \"10\" }\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{discount_base_url}}/api/v1/discounts/apply",
+              "host": ["{{discount_base_url}}"],
+              "path": ["api", "v1", "discounts", "apply"]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
